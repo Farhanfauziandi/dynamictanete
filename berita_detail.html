@@ -1,1 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Berita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0f4f8;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800">
+    <div class="container mx-auto p-4 md:p-8">
+        <a href="index.html" class="text-blue-600 hover:underline mb-4 inline-block">&larr; Kembali ke Beranda</a>
+        <main class="bg-white rounded-xl shadow-lg p-6 md:p-10 mt-4">
+            <div id="detail-berita-container">
+                <p class="text-center text-gray-500">Memuat konten berita...</p>
+            </div>
+        </main>
+    </div>
 
+    <script>
+        const sheetUrl = 'URL_GOOGLE_SHEETS_ANDA_DI_SINI'; // Ganti dengan URL Google Sheets Anda
+        const container = document.getElementById('detail-berita-container');
+
+        // Fungsi untuk mendapatkan parameter dari URL
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        function fetchBeritaDetail() {
+            const beritaId = getQueryParam('id');
+
+            if (!beritaId) {
+                container.innerHTML = '<p class="text-center text-red-500">Berita tidak ditemukan.</p>';
+                return;
+            }
+
+            fetch(sheetUrl)
+                .then(response => response.text())
+                .then(csvText => {
+                    const rows = csvText.trim().split('\n');
+                    const dataRows = rows.slice(1);
+                    
+                    // Mencari berita yang sesuai dengan ID dari URL
+                    const berita = dataRows.find(row => {
+                        const columns = row.split(',');
+                        return columns[0].trim() === beritaId;
+                    });
+                    
+                    if (berita) {
+                        const columns = berita.split(',');
+                        const tanggal = columns[1].trim();
+                        const judul = columns[2].trim().replace(/"/g, '');
+                        const gambar = columns[3].trim().replace(/"/g, '');
+                        const konten = columns[4].trim().replace(/"/g, '');
+
+                        container.innerHTML = `
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">${judul}</h1>
+                            <p class="text-sm text-gray-500 font-medium mb-4">Tanggal: ${tanggal}</p>
+                            <img src="${gambar}" alt="${judul}" class="w-full h-80 object-cover rounded-lg mb-6">
+                            <p class="text-gray-700 leading-relaxed text-lg whitespace-pre-wrap">${konten}</p>
+                        `;
+                    } else {
+                        container.innerHTML = '<p class="text-center text-red-500">Berita tidak ditemukan.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Terjadi kesalahan:', error);
+                    container.innerHTML = '<p class="text-center text-red-500">Maaf, terjadi kesalahan saat memuat berita.</p>';
+                });
+        }
+
+        fetchBeritaDetail();
+    </script>
+</body>
+</html>
