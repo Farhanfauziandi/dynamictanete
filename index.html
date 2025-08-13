@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berita Desa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0f4f8; /* Latar belakang abu-abu muda */
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-blue-700">Warta Desa Maju</h1>
+            <p class="text-lg text-gray-600 mt-2">Informasi terkini seputar kegiatan dan perkembangan desa.</p>
+        </header>
+
+        <main id="berita-container" class="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            <p class="col-span-full text-center text-gray-500">Memuat berita...</p>
+        </main>
+    </div>
+
+    <script>
+        // Ganti URL ini dengan URL Google Sheets Anda
+        const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShNrXffI9lsm56i96uVCQZRsIkolLSGwuojf1CjWahzoPGVouQ9RDRHDT3FyChU6PsQHwkXjaNwobV/pub?gid=0&single=true&output=csv';
+        const container = document.getElementById('berita-container');
+
+        function fetchBerita() {
+            fetch(sheetUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Gagal mengambil data dari Google Sheets');
+                    }
+                    return response.text();
+                })
+                .then(csvText => {
+                    container.innerHTML = '';
+                    
+                    const rows = csvText.trim().split('\n');
+                    const dataRows = rows.slice(1);
+                    
+                    if (dataRows.length === 0) {
+                        container.innerHTML = '<p class="col-span-full text-center text-gray-500">Belum ada berita terbaru.</p>';
+                        return;
+                    }
+
+                    dataRows.forEach(row => {
+                        const columns = row.split(',');
+                        const tanggal = columns[0].trim();
+                        const judul = columns[1].trim().replace(/"/g, '');
+                        const gambar = columns[2].trim().replace(/"/g, '');
+                        const konten = columns[3].trim().replace(/"/g, '');
+                        
+                        const beritaItem = document.createElement('article');
+                        beritaItem.classList.add('bg-white', 'rounded-xl', 'shadow-lg', 'overflow-hidden', 'transform', 'hover:scale-105', 'transition-transform', 'duration-300');
+                        
+                        beritaItem.innerHTML = `
+                            <img src="${gambar}" alt="Gambar berita: ${judul}" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <p class="text-sm text-gray-500 font-medium mb-1">${tanggal}</p>
+                                <h2 class="text-xl font-bold text-gray-900 mb-2">${judul}</h2>
+                                <p class="text-gray-700 leading-snug">${konten.substring(0, 100)}...</p>
+                                <a href="#" class="mt-4 inline-block text-blue-600 font-semibold hover:underline">Baca Selengkapnya</a>
+                            </div>
+                        `;
+                        
+                        container.appendChild(beritaItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Terjadi kesalahan:', error);
+                    container.innerHTML = `<p class="col-span-full text-center text-red-500">Maaf, terjadi kesalahan saat memuat berita.</p>`;
+                });
+        }
+
+        fetchBerita();
+    </script>
+
+</body>
+</html>
